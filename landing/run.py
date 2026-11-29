@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
-"""构建 fce2b Template，创建 Sandbox 并用 run_code 验证镜像内的自定义依赖。"""
+"""构建 fce2b Template，创建 Sandbox 并用 commands.run 验证镜像内的自定义依赖。"""
 
 import json
 import os
 from pathlib import Path
 
-from e2b import ApiParams, Template, default_build_logger
-from e2b_code_interpreter import Sandbox
+from e2b import ApiParams, Sandbox, Template, default_build_logger
 
 
 required_env_names = (
@@ -106,17 +105,16 @@ sandbox = Sandbox.create(
 
 sandbox_id = sandbox.sandbox_id
 try:
-    execution = sandbox.run_code(
-        "import humanize; print('fce2b-ghcr-ok', humanize.intcomma(1234567))",
+    execution = sandbox.commands.run(
+        "python -c \"import humanize; print('fce2b-ghcr-ok', humanize.intcomma(1234567))\"",
         timeout=120,
-        request_timeout=180,
     )
-    stdout = "".join(execution.logs.stdout or []).strip()
-    stderr = "".join(execution.logs.stderr or []).strip()
-    print(f"run_code stdout: {stdout}", flush=True)
-    print(f"run_code stderr: {stderr}", flush=True)
-    if execution.error is not None:
-        raise RuntimeError(f"run_code 失败: {execution.error}")
+    stdout = execution.stdout.strip()
+    stderr = execution.stderr.strip()
+    print(f"commands stdout: {stdout}", flush=True)
+    print(f"commands stderr: {stderr}", flush=True)
+    if execution.exit_code != 0:
+        raise RuntimeError(f"命令执行失败: {execution.exit_code}")
     if "fce2b-ghcr-ok 1,234,567" not in stdout:
         raise RuntimeError(f"自定义依赖验收失败: {stdout!r}")
 finally:
@@ -153,7 +151,7 @@ if summary_path:
             f"- Template ID: `{build.template_id}`",
             f"- Build ID: `{build.build_id}`",
             f"- Sandbox ID: `{sandbox_id}`",
-            f"- run_code: `{stdout}`",
+            f"- commands.run: `{stdout}`",
             "",
         ]
     )
