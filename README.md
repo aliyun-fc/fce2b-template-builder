@@ -63,6 +63,8 @@ API Key 按地域隔离。修改 `FCE2B_REGION` 时，必须同时把 `FCE2B_API
 - **Summary**：Template ID、Build ID、Sandbox ID、镜像地址和验证结果；
 - **Artifacts → landing-result**：下载完整的 `landing.json`。
 
+默认冒烟测试通过 `sandbox.commands.run()` 执行镜像内的 Python，检查退出码和自定义依赖的输出，无需启用代码解释器。
+
 保存输出的 Template ID，后续可使用 fce2b/E2B SDK 创建 Sandbox。
 
 ## 更新镜像
