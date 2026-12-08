@@ -103,7 +103,7 @@ jobs:
             .
           docker push "$SOURCE_IMAGE"
 
-      - name: Build template and verify run_code
+      - name: Build template and run command smoke test
         env:
           FCE2B_API_KEY: ${{ secrets.FCE2B_API_KEY }}
           FCE2B_REGION: ${{ vars.FCE2B_REGION }}
