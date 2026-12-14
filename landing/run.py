@@ -111,10 +111,10 @@ try:
     )
     stdout = execution.stdout.strip()
     stderr = execution.stderr.strip()
-    print(f"commands stdout: {stdout}", flush=True)
-    print(f"commands stderr: {stderr}", flush=True)
+    print(f"commands.run stdout: {stdout}", flush=True)
+    print(f"commands.run stderr: {stderr}", flush=True)
     if execution.exit_code != 0:
-        raise RuntimeError(f"命令执行失败: {execution.exit_code}")
+        raise RuntimeError(f"冒烟命令退出码: {execution.exit_code}")
     if "fce2b-ghcr-ok 1,234,567" not in stdout:
         raise RuntimeError(f"自定义依赖验收失败: {stdout!r}")
 finally:
@@ -131,7 +131,8 @@ result = {
     "template_id": build.template_id,
     "build_id": build.build_id,
     "sandbox_id": sandbox_id,
-    "run_code_stdout": stdout,
+    "smoke_test_stdout": stdout,
+    "run_code_stdout": stdout,  # 保留旧字段，兼容已读取 landing.json 的调用方。
 }
 Path("landing.json").write_text(
     json.dumps(result, ensure_ascii=False, indent=2) + "\n",
@@ -151,7 +152,7 @@ if summary_path:
             f"- Template ID: `{build.template_id}`",
             f"- Build ID: `{build.build_id}`",
             f"- Sandbox ID: `{sandbox_id}`",
-            f"- commands.run: `{stdout}`",
+            f"- Smoke test (commands.run): `{stdout}`",
             "",
         ]
     )
